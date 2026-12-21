@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบสั่งอาหารออนไลน์ 2026 (5 เมนูยอดนิยม)</title>
+
+  <!-- Google Fonts: Kanit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            kanit: ['Kanit', 'sans-serif']
+          },
+          colors: {
+            bistroLight: '#faf6f0',
+            bistroCardLight: 'rgba(255, 252, 247, 0.86)',
+            cinnamon: '#9a3412',
+            brick: '#ea580c',
+            leaf: '#15803d',
+            charcoalDark: '#161412',
+            charcoalCard: 'rgba(34, 30, 27, 0.85)',
+            amberGold: '#f59e0b'
+          },
+          boxShadow: {
+            softLight: '0 12px 32px -8px rgba(124, 45, 18, 0.09), 0 4px 12px -4px rgba(0, 0, 0, 0.04)',
+            softDark: '0 14px 36px -8px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(245, 158, 11, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    * {
+      font-family: 'Kanit', sans-serif;
+    }
+
+    body {
+      background-color: #faf6f0;
+      color: #292524;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    html.dark body {
+      background-color: #161412;
+      color: #f5f5f4;
+    }
+
+    .glass-card {
+      background: rgba(255, 252, 247, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(234, 88, 12, 0.14);
+      box-shadow: 0 12px 32px -8px rgba(124, 45, 18, 0.09), 0 4px 12px -4px rgba(0, 0, 0, 0.04);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.3s ease;
+    }
+
+    html.dark .glass-card {
+      background: rgba(34, 30, 27, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.18);
+      box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(245, 158, 11, 0.08);
+    }
+
+    .menu-card-hover:hover {
+      transform: translateY(-5px);
+      border-color: rgba(234, 88, 12, 0.42);
+      box-shadow: 0 20px 40px -10px rgba(234, 88, 12, 0.18), 0 8px 18px -6px rgba(21, 128, 61, 0.08);
+    }
+
+    html.dark .menu-card-hover:hover {
+      border-color: rgba(245, 158, 11, 0.48);
+      box-shadow: 0 20px 42px -10px rgba(0, 0, 0, 0.7), 0 6px 18px -4px rgba(245, 158, 11, 0.16);
+    }
+
+    .btn-lift {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-lift:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-lift:active {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.04);
+      border-radius: 9999px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(154, 52, 18, 0.28);
+      border-radius: 9999px;
+    }
+
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.3);
+    }
+  </style>
+</head>
+<body id="top" class="min-h-screen flex flex-col antialiased selection:bg-orange-200 selection:text-orange-950 dark:selection:bg-amber-500/30 dark:selection:text-amber-200">
+
+  <!-- ==================== HEADER / TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 border-b border-orange-900/10 dark:border-amber-500/15 bg-[#faf6f0]/90 dark:bg-[#161412]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+
+        <!-- โลโก้ + ชื่อระบบ -->
+        <div class="flex items-center gap-3.5">
+          <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-white dark:bg-stone-800 border border-orange-200 dark:border-amber-500/30 shadow-sm flex items-center justify-center shrink-0">
+            <img
+              id="brandLogoImg"
+              src="https://lh3.googleusercontent.com/d/1wPx40zjpui9psSeVoNIbTsZ_B6OH8Zho"
+              alt="โลโก้ร้านอาหาร"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; document.getElementById('brandLogoFallback').classList.remove('hidden');"
+            />
+            <div id="brandLogoFallback" class="hidden w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-600 to-amber-700 text-white text-xl">
+              <i class="fa-solid fa-utensils"></i>
+            </div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+                ระบบสั่งอาหารออนไลน์ <span class="text-orange-600 dark:text-amber-400">2026</span>
+              </h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/50">
+                <i class="fa-solid fa-fire-flame-curved text-[11px]"></i> 5 เมนูยอดนิยม
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+              ร้านอาหารสไตล์เป็นกันเอง อร่อยสดใหม่ทุกจาน เชื่อมต่อ Google Sheets แบบ Real-time
+            </p>
+          </div>
+        </div>
+
+        <!-- นาฬิกา Real-time (พ.ศ.) + สถานะ Google Sheet + ปุ่มธีม + ปุ่ม Admin -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3">
+
+          <!-- นาฬิกา & วันที่ไทย พ.ศ. -->
+          <div class="glass-card rounded-2xl px-3.5 py-2 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-orange-100 dark:bg-amber-500/15 text-orange-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <i class="fa-regular fa-clock text-base"></i>
+            </div>
+            <div class="leading-tight">
+              <div id="liveClockTime" class="text-base sm:text-lg font-bold tabular-nums text-stone-900 dark:text-stone-100">--:--:--</div>
+              <div id="liveThaiDate" class="text-[11px] sm:text-xs text-stone-600 dark:text-stone-400">กำลังโหลดวันที่...</div>
+            </div>
+          </div>
+
+          <!-- ป้ายสถานะเชื่อมต่อ Google Sheet -->
+          <button
+            type="button"
+            id="sheetStatusBadge"
+            onclick="verifyConnection(true)"
+            title="คลิกเพื่อตรวจสอบการเชื่อมต่อ Google Sheets"
+            class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center gap-2 text-xs sm:text-sm font-medium cursor-pointer btn-lift"
+          >
+            <span id="sheetStatusDot" class="w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <span id="sheetStatusText" class="text-stone-700 dark:text-stone-200">Google Sheet: กำลังโหลด</span>
+          </button>
+
+          <!-- ปุ่มสลับธีม มืด / สว่าง -->
+          <button
+            type="button"
+            id="themeToggleBtn"
+            onclick="toggleTheme()"
+            aria-label="สลับธีมมืดหรือสว่าง"
+            class="glass-card rounded-2xl px-3.5 py-2.5 text-sm font-medium text-stone-700 dark:text-amber-300 flex items-center gap-2 cursor-pointer btn-lift"
+          >
+            <i id="themeIcon" class="fa-solid fa-moon"></i>
+            <span id="themeLabel" class="hidden sm:inline">โหมดมืด</span>
+          </button>
+
+          <!-- ปุ่มเข้าสู่ระบบ / ออกจากระบบ Admin -->
+          <button
+            type="button"
+            id="adminAuthBtn"
+            onclick="handleAdminAuthClick()"
+            class="rounded-2xl px-4 py-2.5 text-sm font-semibold bg-orange-600 hover:bg-orange-700 dark:bg-amber-500 dark:hover:bg-amber-400 text-stone-50 dark:text-stone-950 shadow-sm flex items-center gap-2 cursor-pointer btn-lift"
+          >
+            <i id="adminAuthIcon" class="fa-solid fa-user-shield"></i>
+            <span id="adminAuthLabel">เข้าสู่ระบบ Admin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- แถบเช็คสถานะคิวออเดอร์ของลูกค้า (ไม่ต้องล็อกอินแอดมิน) -->
+    <section class="glass-card rounded-3xl p-5 sm:p-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <i class="fa-solid fa-receipt"></i> เช็คสถานะคิวออเดอร์ของลูกค้า
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100">
+            ติดตามสถานะอาหารแบบไม่ต้องล็อกอิน
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+            กรอกเบอร์โทรศัพท์ 10 หลัก หรือเลขที่ออเดอร์ (เช่น FD-...) หรือกดดูคิวล่าสุดของร้าน
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+          <div class="relative flex-1 sm:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+            <input
+              type="text"
+              id="queueLookupInput"
+              onkeydown="if(event.key==='Enter'){ lookupCustomerQueue(); }"
+              placeholder="เบอร์โทร 10 หลัก หรือเลขคิว..."
+              class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-900/90 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+            />
+          </div>
+          <button
+            type="button"
+            onclick="lookupCustomerQueue()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer btn-lift shrink-0"
+          >
+            <i class="fa-solid fa-list-check"></i>
+            <span>เช็คคิว</span>
+          </button>
+          <button
+            type="button"
+            onclick="showRecentQueuesModal()"
+            class="px-4 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer btn-lift shrink-0"
+          >
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>คิวล่าสุด</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ผลลัพธ์การค้นหาคิวลูกค้า -->
+      <div id="queueResultBox" class="hidden mt-4 pt-4 border-t border-stone-200/80 dark:border-stone-700/70"></div>
+    </section>
+
+    <!-- ==================== ส่วนที่ 1: หน้าเมนูอาหาร 5 เมนู ==================== -->
+    <section id="menuSection" class="space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 dark:bg-amber-500/15 dark:text-amber-300 mb-2">
+            <i class="fa-solid fa-bowl-food"></i> เมนูประจำร้าน (คลิกที่การ์ดเพื่อสั่งอาหาร)
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100">
+            เมนูอาหารยอดนิยม 5 รายการ
+          </h2>
+          <p class="text-sm text-stone-600 dark:text-stone-400 mt-1">
+            เลือกเมนูที่ต้องการ ปรับขนาดจาน ระดับความเผ็ด ท็อปปิ้ง และคำนวณราคารวมได้ทันที
+          </p>
+        </div>
+
+        <!-- ช่องค้นหา + ตัวกรองหมวดหมู่ -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="relative min-w-[230px]">
+            <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+            <input
+              type="text"
+              id="menuSearchInput"
+              oninput="renderMenuGrid()"
+              placeholder="ค้นหาชื่อเมนูหรือวัตถุดิบ..."
+              class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-900/90 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 bg-stone-200/70 dark:bg-stone-800/80 p-1 rounded-xl">
+            <button type="button" data-category="ทั้งหมด" onclick="setCategoryFilter('ทั้งหมด')" class="category-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-orange-600 text-white dark:bg-amber-500 dark:text-stone-950">
+              ทั้งหมด
+            </button>
+            <button type="button" data-category="อาหารจานเดียว" onclick="setCategoryFilter('อาหารจานเดียว')" class="category-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-white/70 dark:hover:bg-stone-700/60 transition cursor-pointer">
+              อาหารจานเดียว
+            </button>
+            <button type="button" data-category="เมนูเส้น" onclick="setCategoryFilter('เมนูเส้น')" class="category-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-white/70 dark:hover:bg-stone-700/60 transition cursor-pointer">
+              เมนูเส้น
+            </button>
+            <button type="button" data-category="เมนูซิกเนเจอร์" onclick="setCategoryFilter('เมนูซิกเนเจอร์')" class="category-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-white/70 dark:hover:bg-stone-700/60 transition cursor-pointer">
+              เมนูซิกเนเจอร์
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid การ์ดเมนูอาหาร 5 เมนู -->
+      <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"></div>
+    </section>
+
+    <!-- ==================== ส่วนที่ 2: แบบฟอร์มสั่งอาหาร ==================== -->
+    <section id="orderFormSection" class="glass-card rounded-3xl p-5 sm:p-7 border-2 border-orange-500/20 dark:border-amber-400/20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-stone-200 dark:border-stone-700/80">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 mb-2">
+            <i class="fa-solid fa-pen-to-square"></i> แบบฟอร์มสั่งอาหาร
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100">
+            ปรับแต่งเมนูและยืนยันคำสั่งซื้อ
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+            ตรวจสอบรายละเอียดเมนู ราคาสุทธิ และข้อมูลผู้รับอาหารก่อนกดยืนยัน
+          </p>
+        </div>
+        <a
+          href="#menuSection"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-stone-200/80 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs sm:text-sm font-semibold btn-lift self-start sm:self-auto"
+        >
+          <i class="fa-solid fa-arrow-up"></i>
+          <span>กลับไปหน้าเลือกเมนู</span>
+        </a>
+      </div>
+
+      <form id="foodOrderForm" onsubmit="submitFoodOrder(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+        <!-- คอลัมน์ซ้าย: ส่วนปรับแต่งเมนูอาหาร -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- พรีวิวรูปภาพและเมนูที่เลือก -->
+          <div class="rounded-2xl p-4 bg-stone-100/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-700/70 flex flex-col sm:flex-row items-center gap-4">
+            <div class="w-full sm:w-32 h-32 rounded-2xl overflow-hidden bg-white dark:bg-stone-800 shrink-0 border border-stone-200 dark:border-stone-700 flex items-center justify-center">
+              <img
+                id="selectedMenuPreviewImg"
+                src=""
+                alt="ภาพเมนูที่เลือก"
+                class="w-full h-full object-cover"
+                onerror="this.style.display='none'; document.getElementById('selectedMenuPreviewIcon').classList.remove('hidden');"
+              />
+              <div id="selectedMenuPreviewIcon" class="hidden text-4xl text-orange-600 dark:text-amber-400">
+                <i class="fa-solid fa-utensils"></i>
+              </div>
+            </div>
+
+            <div class="flex-1 w-full space-y-2">
+              <label for="orderMenuSelect" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                เมนูอาหารที่เลือก (เปลี่ยนได้ใน Dropdown)
+              </label>
+              <select
+                id="orderMenuSelect"
+                onchange="onMenuDropdownChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+              ></select>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pt-1">
+                <span id="selectedMenuCategoryBadge" class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 dark:bg-amber-500/15 dark:text-amber-300 font-medium"></span>
+                <span id="selectedMenuBasePriceText" class="font-bold text-orange-700 dark:text-amber-400">ราคาเริ่มต้น: 60 บาท</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ขนาดจาน / ปริมาณ -->
+          <div class="space-y-2.5">
+            <label class="block text-sm font-bold text-stone-800 dark:text-stone-200">
+              <i class="fa-solid fa-scale-balanced text-orange-600 dark:text-amber-400 mr-1.5"></i>
+              ขนาดจาน / ปริมาณ
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="portionSize" value="ธรรมดา" data-price="0" checked onchange="recalculateOrderTotal()" class="peer sr-only" />
+                <div class="p-3 rounded-2xl border-2 border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 peer-checked:border-orange-600 peer-checked:bg-orange-50/90 dark:peer-checked:border-amber-400 dark:peer-checked:bg-amber-500/15 transition text-center">
+                  <div class="font-semibold text-sm text-stone-900 dark:text-stone-100">ธรรมดา (Regular)</div>
+                  <div class="text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">+0 บาท</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="portionSize" value="พิเศษ" data-price="15" onchange="recalculateOrderTotal()" class="peer sr-only" />
+                <div class="p-3 rounded-2xl border-2 border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 peer-checked:border-orange-600 peer-checked:bg-orange-50/90 dark:peer-checked:border-amber-400 dark:peer-checked:bg-amber-500/15 transition text-center">
+                  <div class="font-semibold text-sm text-stone-900 dark:text-stone-100">พิเศษเพิ่มข้าว/เครื่อง</div>
+                  <div class="text-xs font-medium text-orange-700 dark:text-amber-400 mt-0.5">+15 บาท</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="portionSize" value="จัมโบ้" data-price="25" onchange="recalculateOrderTotal()" class="peer sr-only" />
+                <div class="p-3 rounded-2xl border-2 border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 peer-checked:border-orange-600 peer-checked:bg-orange-50/90 dark:peer-checked:border-amber-400 dark:peer-checked:bg-amber-500/15 transition text-center">
+                  <div class="font-semibold text-sm text-stone-900 dark:text-stone-100">จัมโบ้ (Jumbo)</div>
+                  <div class="text-xs font-medium text-orange-700 dark:text-amber-400 mt-0.5">+25 บาท</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- ระดับความเผ็ด -->
+          <div class="space-y-2.5">
+            <label class="block text-sm font-bold text-stone-800 dark:text-stone-200">
+              <i class="fa-solid fa-pepper-hot text-red-600 dark:text-red-400 mr-1.5"></i>
+              ระดับความเผ็ด
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="spiciness" value="ไม่เผ็ด (0%)" onchange="recalculateOrderTotal()" class="peer sr-only" />
+                <div class="px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:border-orange-600 dark:peer-checked:bg-amber-500 dark:peer-checked:text-stone-950 dark:peer-checked:border-amber-500 text-center text-xs font-semibold transition">
+                  ไม่เผ็ด (0%)
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="spiciness" value="เผ็ดน้อย (25%)" onchange="recalculateOrderTotal()" class="peer sr-only" />
+                <div class="px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:border-orange-600 dark:peer-checked:bg-amber-500 dark:peer-checked:text-stone-950 dark:peer-checked:border-amber-500 text-center text-xs font-semibold transition">
+                  เผ็ดน้อย (25%)
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="spiciness" value="เผ็ดกลาง (50%)" checked onchange="recalculateOrderTotal()" class="peer sr-only" />
+                <div class="px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:border-orange-600 dark:peer-checked:bg-amber-500 dark:peer-checked:text-stone-950 dark:peer-checked:border-amber-500 text-center text-xs font-semibold transition">
+                  เผ็ดกลาง (50%)
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="spiciness" value="เผ็ดมาก (100%)" onchange="recalculateOrderTotal()" class="peer sr-only" />
+                <div class="px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:border-orange-600 dark:peer-checked:bg-amber-500 dark:peer-checked:text-stone-950 dark:peer-checked:border-amber-500 text-center text-xs font-semibold transition">
+                  เผ็ดมาก (100%)
+                </div>
+              </label>
+              <label class="cursor-pointer col-span-2 sm:col-span-1">
+                <input type="radio" name="spiciness" value="เผ็ดจัดจ้าน (125%)" onchange="recalculateOrderTotal()" class="peer sr-only" />
+                <div class="px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:border-orange-600 dark:peer-checked:bg-amber-500 dark:peer-checked:text-stone-950 dark:peer-checked:border-amber-500 text-center text-xs font-semibold transition">
+                  เผ็ดจัดจ้าน (125%)
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- ท็อปปิ้งเพิ่มเติม -->
+          <div class="space-y-2.5">
+            <label class="block text-sm font-bold text-stone-800 dark:text-stone-200">
+              <i class="fa-solid fa-plus-circle text-emerald-700 dark:text-emerald-400 mr-1.5"></i>
+              ท็อปปิ้งเพิ่มเติม (เลือกได้หลายรายการ)
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 hover:border-orange-400 dark:hover:border-amber-400 cursor-pointer transition">
+                <span class="flex items-center gap-2.5 text-sm font-medium">
+                  <input type="checkbox" name="toppingItem" value="เพิ่มไข่ดาว" data-price="10" onchange="recalculateOrderTotal()" class="w-4 h-4 rounded accent-orange-600 dark:accent-amber-500" />
+                  <span>เพิ่มไข่ดาว</span>
+                </span>
+                <span class="text-xs font-semibold text-orange-700 dark:text-amber-400">+10 บาท</span>
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 hover:border-orange-400 dark:hover:border-amber-400 cursor-pointer transition">
+                <span class="flex items-center gap-2.5 text-sm font-medium">
+                  <input type="checkbox" name="toppingItem" value="เพิ่มไข่เจียว" data-price="15" onchange="recalculateOrderTotal()" class="w-4 h-4 rounded accent-orange-600 dark:accent-amber-500" />
+                  <span>เพิ่มไข่เจียว</span>
+                </span>
+                <span class="text-xs font-semibold text-orange-700 dark:text-amber-400">+15 บาท</span>
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 hover:border-orange-400 dark:hover:border-amber-400 cursor-pointer transition">
+                <span class="flex items-center gap-2.5 text-sm font-medium">
+                  <input type="checkbox" name="toppingItem" value="เพิ่มไข่ข้น" data-price="20" onchange="recalculateOrderTotal()" class="w-4 h-4 rounded accent-orange-600 dark:accent-amber-500" />
+                  <span>เพิ่มไข่ข้น</span>
+                </span>
+                <span class="text-xs font-semibold text-orange-700 dark:text-amber-400">+20 บาท</span>
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 hover:border-orange-400 dark:hover:border-amber-400 cursor-pointer transition">
+                <span class="flex items-center gap-2.5 text-sm font-medium">
+                  <input type="checkbox" name="toppingItem" value="เพิ่มกุ้งสด/เนื้อสัตว์" data-price="25" onchange="recalculateOrderTotal()" class="w-4 h-4 rounded accent-orange-600 dark:accent-amber-500" />
+                  <span>เพิ่มกุ้งสด/เนื้อสัตว์</span>
+                </span>
+                <span class="text-xs font-semibold text-orange-700 dark:text-amber-400">+25 บาท</span>
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 hover:border-orange-400 dark:hover:border-amber-400 cursor-pointer transition sm:col-span-2">
+                <span class="flex items-center gap-2.5 text-sm font-medium">
+                  <input type="checkbox" name="toppingItem" value="เปลี่ยนเป็นข้าวไรซ์เบอร์รี" data-price="10" onchange="recalculateOrderTotal()" class="w-4 h-4 rounded accent-orange-600 dark:accent-amber-500" />
+                  <span>เปลี่ยนเป็นข้าวไรซ์เบอร์รี</span>
+                </span>
+                <span class="text-xs font-semibold text-orange-700 dark:text-amber-400">+10 บาท</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- จำนวนจาน & หมายเหตุ -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-5 space-y-2">
+              <label class="block text-sm font-bold text-stone-800 dark:text-stone-200">
+                จำนวนจาน (1–20 จาน)
+              </label>
+              <div class="flex items-center justify-between p-1.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700">
+                <button
+                  type="button"
+                  onclick="changeQuantity(-1)"
+                  class="w-10 h-10 rounded-xl bg-stone-100 hover:bg-orange-100 dark:bg-stone-800 dark:hover:bg-amber-500/20 text-stone-800 dark:text-stone-100 font-bold flex items-center justify-center cursor-pointer transition"
+                >
+                  <i class="fa-solid fa-minus"></i>
+                </button>
+                <span id="orderQuantityDisplay" class="text-lg font-bold tabular-nums text-stone-900 dark:text-stone-100">1</span>
+                <button
+                  type="button"
+                  onclick="changeQuantity(1)"
+                  class="w-10 h-10 rounded-xl bg-stone-100 hover:bg-orange-100 dark:bg-stone-800 dark:hover:bg-amber-500/20 text-stone-800 dark:text-stone-100 font-bold flex items-center justify-center cursor-pointer transition"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+              <input type="hidden" id="orderQuantityInput" value="1" />
+            </div>
+
+            <div class="sm:col-span-7 space-y-2">
+              <label for="kitchenNoteInput" class="block text-sm font-bold text-stone-800 dark:text-stone-200">
+                หมายเหตุเพิ่มเติมถึงห้องครัว
+              </label>
+              <input
+                type="text"
+                id="kitchenNoteInput"
+                placeholder="เช่น ไม่ใส่ผักชี, ไม่ใส่ถั่ว, แยกน้ำซุป, ไม่รับช้อนส้อมพลาสติก"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- คอลัมน์ขวา: ข้อมูลผู้สั่งซื้อและการรับอาหาร -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-6 rounded-2xl p-5 bg-stone-100/90 dark:bg-stone-900/75 border border-stone-200 dark:border-stone-700/80">
+          <div class="space-y-4">
+            <h3 class="text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
+              <i class="fa-solid fa-user-check text-orange-600 dark:text-amber-400"></i>
+              ข้อมูลผู้สั่งซื้อและการรับอาหาร
+            </h3>
+
+            <div class="space-y-1.5">
+              <label for="customerNameInput" class="block text-sm font-semibold text-stone-800 dark:text-stone-200">
+                ชื่อผู้สั่งซื้อ <span class="text-red-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="customerNameInput"
+                required
+                placeholder="ชื่อเล่น หรือ ชื่อ-นามสกุล สำหรับเรียกคิว"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="customerPhoneInput" class="block text-sm font-semibold text-stone-800 dark:text-stone-200">
+                เบอร์โทรศัพท์ติดต่อ (10 หลัก) <span class="text-red-600">*</span>
+              </label>
+              <input
+                type="tel"
+                id="customerPhoneInput"
+                required
+                maxlength="10"
+                inputmode="numeric"
+                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10);"
+                placeholder="เช่น 0812345678"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-sm font-semibold text-stone-800 dark:text-stone-200">
+                รูปแบบการรับอาหาร <span class="text-red-600">*</span>
+              </label>
+              <div class="space-y-2">
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 cursor-pointer text-sm">
+                  <input type="radio" name="pickupType" value="รับเองที่หน้าร้าน" checked onchange="togglePickupDetailField()" class="w-4 h-4 accent-orange-600 dark:accent-amber-500" />
+                  <span>รับเองที่หน้าร้าน</span>
+                </label>
+
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 cursor-pointer text-sm">
+                  <input type="radio" name="pickupType" value="ทานที่ร้าน" onchange="togglePickupDetailField()" class="w-4 h-4 accent-orange-600 dark:accent-amber-500" />
+                  <span>ทานที่ร้าน (ระบุหมายเลขโต๊ะ)</span>
+                </label>
+
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 cursor-pointer text-sm">
+                  <input type="radio" name="pickupType" value="จัดส่งภายในอาคาร/ห้องเรียน" onchange="togglePickupDetailField()" class="w-4 h-4 accent-orange-600 dark:accent-amber-500" />
+                  <span>จัดส่งภายในอาคาร/ห้องเรียน (ระบุสถานที่/ห้อง)</span>
+                </label>
+              </div>
+
+              <div id="pickupDetailWrapper" class="hidden pt-1">
+                <input
+                  type="text"
+                  id="pickupDetailInput"
+                  placeholder="ระบุหมายเลขโต๊ะ หรือ อาคาร/ห้องเรียน..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-800 border border-orange-400 dark:border-amber-400 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-stone-300 dark:border-stone-700 space-y-4">
+            <div class="rounded-2xl p-4 bg-white dark:bg-stone-950/70 border border-orange-200 dark:border-amber-500/25 space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                <span>ราคาต่อจาน (รวมขนาดและท็อปปิ้ง)</span>
+                <span id="unitPriceSummary" class="font-semibold text-stone-800 dark:text-stone-200">60 บาท</span>
+              </div>
+              <div class="flex items-center justify-between text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                <span>จำนวนจาน</span>
+                <span id="qtySummaryText" class="font-semibold text-stone-800 dark:text-stone-200">1 จาน</span>
+              </div>
+              <div class="pt-2 border-t border-dashed border-stone-200 dark:border-stone-800 flex items-baseline justify-between">
+                <span class="text-sm sm:text-base font-bold text-stone-900 dark:text-stone-100">ราคารวมสุทธิ (บาท)</span>
+                <span id="totalPriceSummary" class="text-2xl sm:text-3xl font-bold text-orange-600 dark:text-amber-400 tabular-nums">60 บาท</span>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              id="submitOrderBtn"
+              class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 dark:from-amber-500 dark:to-orange-500 text-white dark:text-stone-950 font-bold text-base shadow-md flex items-center justify-center gap-2.5 cursor-pointer btn-lift"
+            >
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>ยืนยันคำสั่งซื้อ</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== ส่วนที่ 3: แดชบอร์ดห้องครัว / แอดมิน ==================== -->
+    <section id="adminDashboardSection" class="hidden glass-card rounded-3xl p-5 sm:p-7 border-2 border-amber-500/40 space-y-7">
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-stone-200 dark:border-stone-700">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300 mb-2">
+            <i class="fa-solid fa-kitchen-set"></i> Admin & Kitchen Dashboard
+          </span>
+          <h2 class="text-2xl font-bold text-stone-900 dark:text-stone-100">
+            แดชบอร์ดจัดการออเดอร์และสรุปยอดขาย
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+            อัปเดตสถานะออเดอร์แบบคลิกเดียว บันทึกเวลาอัปเดตล่าสุดลง Google Sheet อัตโนมัติ
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onclick="openApiConfigModal()"
+            class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer btn-lift"
+          >
+            <i class="fa-solid fa-link"></i>
+            <span>ตั้งค่า URL</span>
+          </button>
+          <button
+            type="button"
+            onclick="loadOrdersFromServer(true)"
+            class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-stone-950 text-sm font-semibold flex items-center gap-2 cursor-pointer btn-lift"
+          >
+            <i class="fa-solid fa-rotate"></i>
+            <span>รีเฟรชข้อมูล</span>
+          </button>
+          <button
+            type="button"
+            onclick="exportOrdersToCSV()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer btn-lift"
+          >
+            <i class="fa-solid fa-file-csv"></i>
+            <span>ส่งออก CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- การ์ดสรุปตัวเลขสำคัญ -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="rounded-2xl p-4 bg-white/90 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-700">
+          <div class="text-xs font-medium text-stone-500 dark:text-stone-400">ยอดรวมออเดอร์ทั้งหมด</div>
+          <div id="kpiTotalOrders" class="text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">0</div>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-amber-50/90 dark:bg-amber-950/30 border border-amber-300/70 dark:border-amber-700/50">
+          <div class="text-xs font-medium text-amber-800 dark:text-amber-300">รอคิว</div>
+          <div id="kpiQueuedOrders" class="text-2xl font-bold text-amber-700 dark:text-amber-400 mt-1 tabular-nums">0</div>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-sky-50/90 dark:bg-sky-950/30 border border-sky-300/70 dark:border-sky-700/50">
+          <div class="text-xs font-medium text-sky-800 dark:text-sky-300">กำลังปรุง</div>
+          <div id="kpiCookingOrders" class="text-2xl font-bold text-sky-700 dark:text-sky-400 mt-1 tabular-nums">0</div>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-300/70 dark:border-emerald-700/50">
+          <div class="text-xs font-medium text-emerald-800 dark:text-emerald-300">เสร็จสิ้นแล้ว</div>
+          <div id="kpiCompletedOrders" class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">0</div>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-white/90 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-700">
+          <div class="text-xs font-medium text-stone-500 dark:text-stone-400">จำนวนจานที่ขายได้</div>
+          <div id="kpiTotalPlates" class="text-2xl font-bold text-orange-700 dark:text-amber-400 mt-1 tabular-nums">0</div>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-white/90 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-700">
+          <div class="text-xs font-medium text-stone-500 dark:text-stone-400">ยอดขายรวมทั้งหมด</div>
+          <div id="kpiTotalRevenue" class="text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">0 บาท</div>
+        </div>
+      </div>
+
+      <!-- กราฟสรุปข้อมูลสารสนเทศ -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="rounded-2xl p-4 bg-white/90 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-700">
+          <h3 class="text-sm font-bold text-stone-800 dark:text-stone-200 mb-3">
+            1. ยอดสั่งซื้อแยกตามเมนู (5 เมนู)
+          </h3>
+          <div class="h-60">
+            <canvas id="menuOrdersChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-white/90 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-700">
+          <h3 class="text-sm font-bold text-stone-800 dark:text-stone-200 mb-3">
+            2. สัดส่วนสถานะออเดอร์
+          </h3>
+          <div class="h-60">
+            <canvas id="statusDoughnutChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-white/90 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-700">
+          <h3 class="text-sm font-bold text-stone-800 dark:text-stone-200 mb-3">
+            3. ยอดขาย (บาท) แยกตามขนาดจาน
+          </h3>
+          <div class="h-60">
+            <canvas id="portionSalesChartCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ค้นหาและตัวกรอง -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+        <div class="relative">
+          <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+          <input
+            type="text"
+            id="adminSearchInput"
+            oninput="renderAdminOrdersTable()"
+            placeholder="ค้นหาชื่อ, เบอร์โทร, เลขที่ออเดอร์..."
+            class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+          />
+        </div>
+
+        <select
+          id="adminFilterMenu"
+          onchange="renderAdminOrdersTable()"
+          class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+        >
+          <option value="ALL">ทุกเมนูอาหาร (5 เมนู)</option>
+          <option value="ข้าวกะเพราหมูสับไข่ดาว (Basil Minced Pork with Fried Egg)">ข้าวกะเพราหมูสับไข่ดาว</option>
+          <option value="ข้าวผัดกุ้งแม่น้ำ (River Prawn Fried Rice)">ข้าวผัดกุ้งแม่น้ำ</option>
+          <option value="ผัดไทยกุ้งสด (Pad Thai with Fresh Prawns)">ผัดไทยกุ้งสด</option>
+          <option value="ต้มยำกุ้งน้ำข้น + ข้าวสวย (Creamy Tom Yum Goong Set)">ต้มยำกุ้งน้ำข้น + ข้าวสวย</option>
+          <option value="ข้าวไก่กรอบซอสน้ำปลา (Crispy Chicken with Fish Sauce)">ข้าวไก่กรอบซอสน้ำปลา</option>
+        </select>
+
+        <select
+          id="adminFilterPortion"
+          onchange="renderAdminOrdersTable()"
+          class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+        >
+          <option value="ALL">ทุกขนาดจาน</option>
+          <option value="ธรรมดา">ธรรมดา</option>
+          <option value="พิเศษ">พิเศษ</option>
+          <option value="จัมโบ้">จัมโบ้</option>
+        </select>
+
+        <select
+          id="adminFilterStatus"
+          onchange="renderAdminOrdersTable()"
+          class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-amber-400"
+        >
+          <option value="ALL">ทุกสถานะออเดอร์</option>
+          <option value="รอคิว">รอคิว</option>
+          <option value="กำลังปรุง">กำลังปรุง</option>
+          <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+          <option value="ยกเลิก">ยกเลิก</option>
+        </select>
+      </div>
+
+      <!-- ตารางจัดการรายการสั่งอาหาร -->
+      <div class="overflow-x-auto custom-scrollbar rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900/90">
+        <table class="min-w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-stone-100 dark:bg-stone-800/90 text-stone-700 dark:text-stone-200 border-b border-stone-200 dark:border-stone-700 whitespace-nowrap">
+              <th class="py-3 px-3.5 font-bold">เลขที่ออเดอร์</th>
+              <th class="py-3 px-3.5 font-bold">วันเดือนปีและเวลาที่สั่ง</th>
+              <th class="py-3 px-3.5 font-bold">ชื่อผู้สั่ง & เบอร์โทร</th>
+              <th class="py-3 px-3.5 font-bold">เมนูอาหาร</th>
+              <th class="py-3 px-3.5 font-bold">ขนาดจาน</th>
+              <th class="py-3 px-3.5 font-bold">ระดับความเผ็ด</th>
+              <th class="py-3 px-3.5 font-bold">ท็อปปิ้ง/หมายเหตุ</th>
+              <th class="py-3 px-3.5 font-bold">วิธีรับอาหาร</th>
+              <th class="py-3 px-3.5 font-bold text-right">จำนวน</th>
+              <th class="py-3 px-3.5 font-bold text-right">ราคารวม (บาท)</th>
+              <th class="py-3 px-3.5 font-bold text-center">สถานะ & เปลี่ยนสถานะคลิกเดียว</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrdersTableBody" class="divide-y divide-stone-200 dark:divide-stone-800"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-12 border-t border-orange-900/10 dark:border-amber-500/15 bg-white/70 dark:bg-stone-950/70 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+      © 2026 ระบบสั่งอาหาร 5 เมนู | ผู้จัดทำ นางสาวสุพิชชา นรสิงห์ | Com&amp;IT NEWs
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING ACTION BUTTON (FAB) ==================== -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+    <div id="fabMenuItems" class="hidden flex-col items-end gap-2">
+      <button
+        type="button"
+        onclick="openApiConfigModal(); closeFabMenu();"
+        class="px-3.5 py-2 rounded-2xl glass-card text-xs sm:text-sm font-semibold text-teal-700 dark:text-teal-300 flex items-center gap-2 cursor-pointer btn-lift"
+      >
+        <i class="fa-solid fa-link"></i>
+        <span>ตั้งค่าลิงก์ฐานข้อมูล</span>
+      </button>
+
+      <button
+        type="button"
+        onclick="toggleTheme(); closeFabMenu();"
+        class="px-3.5 py-2 rounded-2xl glass-card text-xs sm:text-sm font-semibold text-stone-800 dark:text-amber-300 flex items-center gap-2 cursor-pointer btn-lift"
+      >
+        <i class="fa-solid fa-circle-half-stroke"></i>
+        <span>สลับธีม</span>
+      </button>
+
+      <button
+        type="button"
+        onclick="showRecentQueuesModal(); closeFabMenu();"
+        class="px-3.5 py-2 rounded-2xl glass-card text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2 cursor-pointer btn-lift"
+      >
+        <i class="fa-solid fa-receipt"></i>
+        <span>เช็คสถานะคิวออเดอร์ล่าสุด</span>
+      </button>
+
+      <button
+        type="button"
+        onclick="loadOrdersFromServer(true); closeFabMenu();"
+        class="px-3.5 py-2 rounded-2xl glass-card text-xs sm:text-sm font-semibold text-orange-800 dark:text-amber-300 flex items-center gap-2 cursor-pointer btn-lift"
+      >
+        <i class="fa-solid fa-rotate"></i>
+        <span>รีเฟรชข้อมูล</span>
+      </button>
+
+      <button
+        type="button"
+        onclick="scrollToTopPage(); closeFabMenu();"
+        class="px-3.5 py-2 rounded-2xl glass-card text-xs sm:text-sm font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-2 cursor-pointer btn-lift"
+      >
+        <i class="fa-solid fa-arrow-up"></i>
+        <span>เลื่อนกลับขึ้นด้านบนสุด</span>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      id="fabMainBtn"
+      onclick="toggleFabMenu()"
+      aria-label="เมนูด่วน"
+      class="w-14 h-14 rounded-full bg-orange-600 hover:bg-orange-700 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-stone-950 shadow-lg flex items-center justify-center text-xl cursor-pointer btn-lift"
+    >
+      <i id="fabMainIcon" class="fa-solid fa-bolt"></i>
+    </button>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwvGI9zBLX-hwIVYbMyqhKsrZR-7rTsNAAtblwcfHFZRSc5zZnA-4fEHZt3PlrGh0uzAA/exec';
+    const ADMIN_USERNAME = 'admin';
+    const ADMIN_PASSWORD = '1234';
+    const THEME_STORAGE_KEY = 'food_order_2026_theme';
+    const API_URL_STORAGE_KEY = 'food_order_2026_api_url';
+
+    function getActiveWebAppUrl() {
+      const saved = localStorage.getItem(API_URL_STORAGE_KEY);
+      return (saved && saved.startsWith('https://script.google.com/')) ? saved.trim() : WEB_APP_URL;
+    }
+
+    async function openApiConfigModal() {
+      const currentUrl = getActiveWebAppUrl();
+      const result = await Swal.fire({
+        title: '<span class="text-lg font-bold"><i class="fa-solid fa-link text-teal-600 mr-2"></i>ตั้งค่าลิงก์ฐานข้อมูล (Apps Script)</span>',
+        html: `
+          <div class="text-left text-xs sm:text-sm text-stone-600 space-y-2">
+            <p>วางลิงก์ Web App (ลงท้ายด้วย <code>/exec</code>) ของโปรเจกต์ร้านอาหารที่ตั้งค่าสิทธิ์เป็น <b>Anyone (ทุกคน)</b></p>
+            <input id="swalFoodApiUrl" type="url" value="${escapeHtml(currentUrl)}" class="swal2-input !m-0 !w-full !text-xs sm:!text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+        `,
+        showCancelButton: true,
+        showDenyButton: true,
+        confirmButtonText: 'บันทึกและทดสอบ',
+        denyButtonText: 'คืนค่าเริ่มต้น',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#0d9488',
+        denyButtonColor: '#78716c',
+        preConfirm: () => {
+          const val = document.getElementById('swalFoodApiUrl').value.trim();
+          if (!val || !val.startsWith('https://script.google.com/')) {
+            Swal.showValidationMessage('กรุณากรอก URL ที่ขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec');
+            return false;
+          }
+          return val;
+        }
+      });
+
+      if (result.isConfirmed && result.value) {
+        localStorage.setItem(API_URL_STORAGE_KEY, result.value);
+        await verifyConnection(true);
+        await loadOrdersFromServer(false);
+      } else if (result.isDenied) {
+        localStorage.removeItem(API_URL_STORAGE_KEY);
+        await verifyConnection(true);
+        await loadOrdersFromServer(false);
+      }
+    }
+
+    const MENU_ITEMS = [
+      {
+        id: 1,
+        name: 'ข้าวกะเพราหมูสับไข่ดาว (Basil Minced Pork with Fried Egg)',
+        thName: 'ข้าวกะเพราหมูสับไข่ดาว',
+        enName: 'Basil Minced Pork with Fried Egg',
+        category: 'อาหารจานเดียว',
+        description: 'ผัดกะเพราพริกแห้งรสจัดจ้าน หอมใบกะเพราแท้ เสิร์ฟพร้อมข้าวหอมมะลิและไข่ดาวกรอบ',
+        basePrice: 60,
+        badge: 'Best Seller',
+        badgeColor: 'bg-red-600 text-white',
+        iconClass: 'fa-solid fa-fire',
+        imageUrl: 'https://images.unsplash.com/photo-1562565652-a0d8f0c59eb4?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 2,
+        name: 'ข้าวผัดกุ้งแม่น้ำ (River Prawn Fried Rice)',
+        thName: 'ข้าวผัดกุ้งแม่น้ำ',
+        enName: 'River Prawn Fried Rice',
+        category: 'อาหารจานเดียว',
+        description: 'ข้าวหอมมะลิผัดไฟแรงหอมกลิ่นกระทะ คลุกเคล้ากุ้งสดตัวโตและไข่ไก่',
+        basePrice: 75,
+        badge: 'Popular',
+        badgeColor: 'bg-orange-600 text-white',
+        iconClass: 'fa-solid fa-shrimp',
+        imageUrl: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 3,
+        name: 'ผัดไทยกุ้งสด (Pad Thai with Fresh Prawns)',
+        thName: 'ผัดไทยกุ้งสด',
+        enName: 'Pad Thai with Fresh Prawns',
+        category: 'เมนูเส้น',
+        description: 'เส้นจันท์เหนียวนุ่มผัดซอสมะขามสูตรโบราณ เครื่องแน่น ครบเครื่องถั่วลิสงคั่วใหม่',
+        basePrice: 70,
+        badge: 'Classic',
+        badgeColor: 'bg-emerald-700 text-white',
+        iconClass: 'fa-solid fa-plate-wheat',
+        imageUrl: 'https://images.unsplash.com/photo-1559314809-0d155014e29e?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 4,
+        name: 'ต้มยำกุ้งน้ำข้น + ข้าวสวย (Creamy Tom Yum Goong Set)',
+        thName: 'ต้มยำกุ้งน้ำข้น + ข้าวสวย',
+        enName: 'Creamy Tom Yum Goong Set',
+        category: 'เมนูซิกเนเจอร์',
+        description: 'ซุปต้มยำรสแซ่บเข้มข้น หอมสมุนไพรข่าตะไคร้ใบมะกรูด เสิร์ฟพร้อมข้าวสวยร้อนๆ',
+        basePrice: 95,
+        badge: 'Signature',
+        badgeColor: 'bg-amber-600 text-white',
+        iconClass: 'fa-solid fa-bowl-hot',
+        imageUrl: 'https://images.unsplash.com/photo-1548943487-a2e4e43b4853?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 5,
+        name: 'ข้าวไก่กรอบซอสน้ำปลา (Crispy Chicken with Fish Sauce)',
+        thName: 'ข้าวไก่กรอบซอสน้ำปลา',
+        enName: 'Crispy Chicken with Fish Sauce',
+        category: 'อาหารจานเดียว',
+        description: 'สะโพกไก่ทอดกรอบนอกนุ่มใน ราดซอสน้ำปลาเคี่ยวหอมหวานกลมกล่อม',
+        basePrice: 65,
+        badge: 'Recommended',
+        badgeColor: 'bg-stone-800 text-amber-300',
+        iconClass: 'fa-solid fa-drumstick-bite',
+        imageUrl: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    let appState = {
+      selectedCategory: 'ทั้งหมด',
+      orders: [],
+      todayMenuCounts: {},
+      isAdmin: false,
+      charts: {
+        menuChart: null,
+        statusChart: null,
+        portionChart: null
+      }
+    };
+
+    function hasAppsScriptBridge() {
+      return typeof google !== 'undefined' && google.script && typeof google.script.run === 'object';
+    }
+
+    function jsonpCallServer(action, payloadObj, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'foodCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const scriptEl = document.createElement('script');
+        let done = false;
+
+        function cleanup() {
+          if (scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        }
+
+        const timeoutId = setTimeout(() => {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error('เชื่อมต่อ Google Sheet หมดเวลา กรุณาตรวจสอบสิทธิ์ Web App เป็น Anyone'));
+        }, timeoutMs);
+
+        window[cbName] = function (data) {
+          if (done) return;
+          done = true;
+          clearTimeout(timeoutId);
+          cleanup();
+          resolve(data);
+        };
+
+        const queryUrl = new URL(getActiveWebAppUrl());
+        queryUrl.searchParams.set('action', action);
+        queryUrl.searchParams.set('callback', cbName);
+        if (payloadObj !== undefined) {
+          queryUrl.searchParams.set('payload', JSON.stringify(payloadObj));
+        }
+
+        scriptEl.src = queryUrl.toString();
+        scriptEl.onerror = function () {
+          if (done) return;
+          done = true;
+          clearTimeout(timeoutId);
+          cleanup();
+          reject(new Error('ไม่สามารถติดต่อ Web App URL ได้ (ตรวจสอบลิงก์ /exec หรือสิทธิ์ Anyone)'));
+        };
+        document.body.appendChild(scriptEl);
+      });
+    }
+
+    async function callServer(funcName, payloadObj) {
+      // 1) กรณีเปิดใน Google Apps Script โดยตรง
+      if (hasAppsScriptBridge() && typeof google.script.run[funcName] === 'function') {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => reject(new Error(err && err.message ? err.message : 'google.script.run error')))
+            [funcName](payloadObj);
+        });
+      }
+
+      // 2) กรณีเปิดบน GitHub Pages / Vercel / localhost
+      const actionMap = {
+        checkConnection: 'ping',
+        getOrders: 'getOrders',
+        createOrder: 'createOrder',
+        updateOrderStatus: 'updateOrderStatus'
+      };
+      const action = actionMap[funcName] || funcName;
+      const isRead = (action === 'ping' || action === 'getOrders');
+      const apiUrl = getActiveWebAppUrl();
+
+      try {
+        let response;
+        if (isRead) {
+          const url = new URL(apiUrl);
+          url.searchParams.set('action', action);
+          response = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+        } else {
+          response = await fetch(apiUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: action, payload: payloadObj })
+          });
+        }
+        if (!response.ok) {
+          throw new Error(`HTTP status ${response.status}`);
+        }
+        const text = await response.text();
+        return JSON.parse(text);
+      } catch (fetchErr) {
+        // 3) สลับไปใช้ JSONP อัตโนมัติหากติด CORS บน GitHub/Vercel
+        return await jsonpCallServer(action, payloadObj);
+      }
+    }
+
+    function setConnectionStatusBadge(state, customText) {
+      const dot = document.getElementById('sheetStatusDot');
+      const text = document.getElementById('sheetStatusText');
+      dot.classList.remove('bg-emerald-500', 'bg-amber-400', 'bg-red-500', 'animate-pulse');
+
+      if (state === 'online') {
+        dot.classList.add('bg-emerald-500', 'animate-pulse');
+        text.textContent = customText || 'Google Sheet: ออนไลน์';
+      } else if (state === 'offline') {
+        dot.classList.add('bg-red-500');
+        text.textContent = customText || 'Google Sheet: ออฟไลน์';
+      } else {
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+        text.textContent = customText || 'Google Sheet: กำลังโหลด';
+      }
+    }
+
+    async function verifyConnection(showAlertOnSuccess) {
+      setConnectionStatusBadge('loading', 'Google Sheet: กำลังโหลด');
+      try {
+        const res = await callServer('checkConnection');
+        if (res && res.ok) {
+          setConnectionStatusBadge('online', 'Google Sheet: ออนไลน์');
+          if (showAlertOnSuccess) {
+            Swal.fire({
+              icon: 'success',
+              title: 'เชื่อมต่อ Google Sheets สำเร็จ',
+              html: `<div class="text-sm text-left space-y-1">
+                <div><b>ชีต:</b> ${escapeHtml(res.sheetName || 'FoodOrders')}</div>
+                <div><b>จำนวนแถวข้อมูล:</b> ${escapeHtml(String(res.rowCount ?? 0))} รายการ</div>
+                <div><b>เวลาเซิร์ฟเวอร์ (พ.ศ.):</b> ${escapeHtml(res.serverTimeBE || '-')}</div>
+              </div>`,
+              confirmButtonColor: '#ea580c'
+            });
+          }
+          return true;
+        } else {
+          setConnectionStatusBadge('offline', 'Google Sheet: ออฟไลน์');
+          if (showAlertOnSuccess) {
+            Swal.fire({
+              icon: 'error',
+              title: 'เชื่อมต่อ Google Sheets ไม่สำเร็จ',
+              text: (res && res.message) || 'กรุณาตรวจสอบการ Deploy Web App และสิทธิ์การเข้าถึง Sheet',
+              confirmButtonColor: '#ea580c'
+            });
+          }
+          return false;
+        }
+      } catch (err) {
+        setConnectionStatusBadge('offline', 'Google Sheet: ออฟไลน์');
+        if (showAlertOnSuccess) {
+          Swal.fire({
+            icon: 'error',
+            title: 'การเชื่อมต่อขัดข้อง',
+            text: err && err.message ? err.message : 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้',
+            confirmButtonColor: '#ea580c'
+          });
+        }
+        return false;
+      }
+    }
+
+    async function loadOrdersFromServer(showToast) {
+      setConnectionStatusBadge('loading', 'Google Sheet: กำลังโหลด');
+      try {
+        const res = await callServer('getOrders');
+        if (res && res.ok) {
+          setConnectionStatusBadge('online', 'Google Sheet: ออนไลน์');
+          appState.orders = Array.isArray(res.orders) ? res.orders : [];
+          appState.todayMenuCounts = res.todayMenuCounts || {};
+          renderMenuGrid();
+          if (appState.isAdmin) {
+            updateAdminDashboard();
+          }
+          if (showToast) {
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'success',
+              title: 'รีเฟรชข้อมูลจาก Google Sheet แล้ว',
+              showConfirmButton: false,
+              timer: 1600
+            });
+          }
+        } else {
+          setConnectionStatusBadge('offline', 'Google Sheet: ออฟไลน์');
+          if (showToast) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'ดึงข้อมูลออเดอร์ไม่สำเร็จ',
+              text: (res && res.message) || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์',
+              confirmButtonColor: '#ea580c'
+            });
+          }
+        }
+      } catch (err) {
+        setConnectionStatusBadge('offline', 'Google Sheet: ออฟไลน์');
+        if (showToast) {
+          Swal.fire({
+            icon: 'error',
+            title: 'ไม่สามารถโหลดข้อมูลได้',
+            text: err && err.message ? err.message : 'โปรดลองใหม่อีกครั้ง',
+            confirmButtonColor: '#ea580c'
+          });
+        }
+      }
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      const isDark = saved === 'dark';
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      const root = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      if (isDark) {
+        root.classList.add('dark');
+        icon.className = 'fa-solid fa-sun';
+        label.textContent = 'โหมดสว่าง';
+      } else {
+        root.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon';
+        label.textContent = 'โหมดมืด';
+      }
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+
+      if (appState.isAdmin) {
+        updateAdminCharts();
+      }
+    }
+
+    function toggleTheme() {
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      applyTheme(!currentlyDark);
+    }
+
+    function startThaiClock() {
+      function tick() {
+        const now = new Date();
+        const tz = 'Asia/Bangkok';
+
+        const timeStr = new Intl.DateTimeFormat('th-TH', {
+          timeZone: tz,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(now);
+
+        const parts = new Intl.DateTimeFormat('th-TH', {
+          timeZone: tz,
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).formatToParts(now);
+
+        const map = {};
+        parts.forEach(p => {
+          if (p.type !== 'literal') map[p.type] = p.value;
+        });
+
+        const weekdayClean = (map.weekday || '').replace(/^วัน/, '');
+        const dateFullBE = `วัน${weekdayClean}ที่ ${map.day || ''} ${map.month || ''} ${map.year || ''}`.trim();
+
+        document.getElementById('liveClockTime').textContent = timeStr;
+        document.getElementById('liveThaiDate').textContent = dateFullBE;
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function setCategoryFilter(category) {
+      appState.selectedCategory = category;
+      document.querySelectorAll('.category-pill').forEach(btn => {
+        const active = btn.getAttribute('data-category') === category;
+        btn.className = active
+          ? 'category-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-orange-600 text-white dark:bg-amber-500 dark:text-stone-950'
+          : 'category-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-white/70 dark:hover:bg-stone-700/60 transition cursor-pointer';
+      });
+      renderMenuGrid();
+    }
+
+    function renderMenuGrid() {
+      const grid = document.getElementById('menuGrid');
+      const searchVal = (document.getElementById('menuSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchCat = appState.selectedCategory === 'ทั้งหมด' || item.category === appState.selectedCategory;
+        const matchSearch =
+          !searchVal ||
+          item.thName.toLowerCase().includes(searchVal) ||
+          item.enName.toLowerCase().includes(searchVal) ||
+          item.description.toLowerCase().includes(searchVal) ||
+          item.category.toLowerCase().includes(searchVal);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-8 text-center text-stone-600 dark:text-stone-400">
+          ไม่พบเมนูอาหารที่ตรงกับคำค้นหาหรือหมวดหมู่ที่เลือก
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const orderedToday = Number(appState.todayMenuCounts[item.name] || 0);
+        return `
+          <article
+            onclick="selectMenuForOrder('${escapeJs(item.name)}')"
+            class="glass-card menu-card-hover rounded-3xl overflow-hidden flex flex-col justify-between cursor-pointer group"
+          >
+            <div>
+              <div class="relative h-44 w-full overflow-hidden bg-stone-200 dark:bg-stone-800">
+                <img
+                  src="${item.imageUrl}"
+                  alt="${escapeHtml(item.thName)}"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                />
+                <div class="hidden w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-100 to-amber-200 dark:from-stone-800 dark:to-stone-900 text-orange-700 dark:text-amber-400 text-4xl">
+                  <i class="${item.iconClass}"></i>
+                </div>
+
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span class="w-7 h-7 rounded-full bg-stone-950/80 text-white text-xs font-bold flex items-center justify-center">
+                    #${item.id}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shadow ${item.badgeColor}">
+                    ${escapeHtml(item.badge)}
+                  </span>
+                </div>
+
+                <span class="absolute bottom-2.5 right-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-stone-900/90 text-stone-800 dark:text-stone-200 shadow-sm">
+                  ${escapeHtml(item.category)}
+                </span>
+              </div>
+
+              <div class="p-4 space-y-2">
+                <h3 class="text-base font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                  ${escapeHtml(item.thName)}
+                </h3>
+                <p class="text-xs font-medium text-stone-500 dark:text-stone-400">
+                  ${escapeHtml(item.enName)}
+                </p>
+                <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed line-clamp-2">
+                  ${escapeHtml(item.description)}
+                </p>
+              </div>
+            </div>
+
+            <div class="px-4 pb-4 pt-2 space-y-3 border-t border-stone-200/70 dark:border-stone-700/60">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-stone-500 dark:text-stone-400">ราคาเริ่มต้น</span>
+                <span class="text-base font-bold text-orange-600 dark:text-amber-400">${item.basePrice} บาท</span>
+              </div>
+
+              <div class="flex items-center justify-between text-xs bg-stone-100/90 dark:bg-stone-800/70 px-3 py-1.5 rounded-xl">
+                <span class="text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
+                  <i class="fa-solid fa-utensils text-emerald-700 dark:text-emerald-400"></i> สั่งไปแล้ววันนี้
+                </span>
+                <span class="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">${orderedToday} จาน</span>
+              </div>
+
+              <button
+                type="button"
+                onclick="event.stopPropagation(); selectMenuForOrder('${escapeJs(item.name)}');"
+                class="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-stone-950 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer btn-lift"
+              >
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span>คลิกสั่งเมนูนี้</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function populateMenuSelectDropdown() {
+      const select = document.getElementById('orderMenuSelect');
+      select.innerHTML = MENU_ITEMS.map(m =>
+        `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${m.basePrice} บาท)</option>`
+      ).join('');
+      onMenuDropdownChange();
+    }
+
+    function selectMenuForOrder(menuName) {
+      const select = document.getElementById('orderMenuSelect');
+      const found = MENU_ITEMS.find(m => m.name === menuName);
+      if (found) {
+        select.value = found.name;
+        onMenuDropdownChange();
+      }
+      const formSection = document.getElementById('orderFormSection');
+      formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function onMenuDropdownChange() {
+      const select = document.getElementById('orderMenuSelect');
+      const item = MENU_ITEMS.find(m => m.name === select.value) || MENU_ITEMS[0];
+
+      const imgEl = document.getElementById('selectedMenuPreviewImg');
+      const iconEl = document.getElementById('selectedMenuPreviewIcon');
+      iconEl.classList.add('hidden');
+      imgEl.style.display = 'block';
+      imgEl.src = item.imageUrl;
+      imgEl.alt = item.thName;
+
+      document.getElementById('selectedMenuCategoryBadge').textContent = item.category;
+      document.getElementById('selectedMenuBasePriceText').textContent = `ราคาเริ่มต้น: ${item.basePrice} บาท`;
+
+      recalculateOrderTotal();
+    }
+
+    function changeQuantity(delta) {
+      const input = document.getElementById('orderQuantityInput');
+      let current = parseInt(input.value, 10) || 1;
+      current = Math.min(20, Math.max(1, current + delta));
+      input.value = String(current);
+      document.getElementById('orderQuantityDisplay').textContent = String(current);
+      recalculateOrderTotal();
+    }
+
+    function recalculateOrderTotal() {
+      const select = document.getElementById('orderMenuSelect');
+      const item = MENU_ITEMS.find(m => m.name === select.value) || MENU_ITEMS[0];
+
+      const portionChecked = document.querySelector('input[name="portionSize"]:checked');
+      const portionAdd = portionChecked ? (parseInt(portionChecked.getAttribute('data-price'), 10) || 0) : 0;
+
+      let toppingsAdd = 0;
+      document.querySelectorAll('input[name="toppingItem"]:checked').forEach(cb => {
+        toppingsAdd += parseInt(cb.getAttribute('data-price'), 10) || 0;
+      });
+
+      const qty = Math.min(20, Math.max(1, parseInt(document.getElementById('orderQuantityInput').value, 10) || 1));
+      const unitPrice = item.basePrice + portionAdd + toppingsAdd;
+      const totalPrice = unitPrice * qty;
+
+      document.getElementById('unitPriceSummary').textContent = `${unitPrice.toLocaleString('th-TH')} บาท`;
+      document.getElementById('qtySummaryText').textContent = `${qty} จาน`;
+      document.getElementById('totalPriceSummary').textContent = `${totalPrice.toLocaleString('th-TH')} บาท`;
+    }
+
+    function togglePickupDetailField() {
+      const selected = document.querySelector('input[name="pickupType"]:checked');
+      const wrapper = document.getElementById('pickupDetailWrapper');
+      const input = document.getElementById('pickupDetailInput');
+      const val = selected ? selected.value : 'รับเองที่หน้าร้าน';
+
+      if (val === 'ทานที่ร้าน') {
+        wrapper.classList.remove('hidden');
+        input.placeholder = 'ระบุหมายเลขโต๊ะ เช่น โต๊ะ 4';
+      } else if (val === 'จัดส่งภายในอาคาร/ห้องเรียน') {
+        wrapper.classList.remove('hidden');
+        input.placeholder = 'ระบุอาคาร/ห้องเรียน เช่น อาคาร 2 ห้อง 1/3 สทท.';
+      } else {
+        wrapper.classList.add('hidden');
+        input.value = '';
+      }
+    }
+
+    async function submitFoodOrder(event) {
+      event.preventDefault();
+
+      const customerName = (document.getElementById('customerNameInput').value || '').trim();
+      const phone = (document.getElementById('customerPhoneInput').value || '').replace(/\D/g, '');
+      const menuName = document.getElementById('orderMenuSelect').value;
+      const portionChecked = document.querySelector('input[name="portionSize"]:checked');
+      const portionSize = portionChecked ? portionChecked.value : 'ธรรมดา';
+
+      const spiceChecked = document.querySelector('input[name="spiciness"]:checked');
+      const spiciness = spiceChecked ? spiceChecked.value : 'เผ็ดกลาง (50%)';
+
+      const toppings = [];
+      document.querySelectorAll('input[name="toppingItem"]:checked').forEach(cb => {
+        toppings.push(cb.value);
+      });
+
+      const quantity = Math.min(20, Math.max(1, parseInt(document.getElementById('orderQuantityInput').value, 10) || 1));
+      const note = (document.getElementById('kitchenNoteInput').value || '').trim();
+
+      const pickupRadio = document.querySelector('input[name="pickupType"]:checked');
+      const pickupType = pickupRadio ? pickupRadio.value : 'รับเองที่หน้าร้าน';
+      const pickupDetail = (document.getElementById('pickupDetailInput').value || '').trim();
+
+      if (!customerName) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'ข้อมูลไม่ครบถ้วน',
+          text: 'กรุณากรอกชื่อผู้สั่งซื้อก่อนยืนยันคำสั่งซื้อ',
+          confirmButtonColor: '#ea580c'
+        });
+        document.getElementById('customerNameInput').focus();
+        return;
+      }
+
+      if (!/^\d{10}$/.test(phone)) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'เบอร์โทรศัพท์ไม่ถูกต้อง',
+          text: 'กรุณากรอกเบอร์โทรศัพท์ติดต่อเป็นตัวเลข 10 หลักเท่านั้น',
+          confirmButtonColor: '#ea580c'
+        });
+        document.getElementById('customerPhoneInput').focus();
+        return;
+      }
+
+      if ((pickupType === 'ทานที่ร้าน' || pickupType === 'จัดส่งภายในอาคาร/ห้องเรียน') && !pickupDetail) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'กรุณาระบุรายละเอียดการรับอาหาร',
+          text: pickupType === 'ทานที่ร้าน' ? 'กรุณาระบุหมายเลขโต๊ะที่นั่ง' : 'กรุณาระบุอาคารหรือห้องเรียนที่จัดส่ง',
+          confirmButtonColor: '#ea580c'
+        });
+        document.getElementById('pickupDetailInput').focus();
+        return;
+      }
+
+      const pickupMethodFull = pickupDetail ? `${pickupType} (${pickupDetail})` : pickupType;
+
+      const submitBtn = document.getElementById('submitOrderBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังบันทึกคำสั่งซื้อ...</span>';
+      setConnectionStatusBadge('loading', 'Google Sheet: กำลังบันทึก');
+
+      try {
+        const res = await callServer('createOrder', {
+          customerName: customerName,
+          phone: phone,
+          menuName: menuName,
+          portionSize: portionSize,
+          spiciness: spiciness,
+          toppings: toppings,
+          quantity: quantity,
+          pickupMethod: pickupMethodFull,
+          note: note
+        });
+
+        if (res && res.ok && res.order) {
+          setConnectionStatusBadge('online', 'Google Sheet: ออนไลน์');
+          const ord = res.order;
+          document.getElementById('queueLookupInput').value = ord.phone;
+
+          Swal.fire({
+            icon: 'success',
+            title: 'ยืนยันคำสั่งซื้อสำเร็จ!',
+            html: `
+              <div class="text-left text-xs sm:text-sm space-y-1.5 bg-stone-100 dark:bg-stone-800 p-3.5 rounded-2xl border border-stone-200 dark:border-stone-700">
+                <div class="flex justify-between items-center pb-1.5 border-b border-stone-300 dark:border-stone-600">
+                  <span class="font-semibold text-stone-600 dark:text-stone-300">เลขที่ออเดอร์ (คิว):</span>
+                  <span class="text-base font-bold text-orange-600 dark:text-amber-400">${escapeHtml(ord.orderId)}</span>
+                </div>
+                <div><b>เวลาสั่ง:</b> ${escapeHtml(ord.timestamp)}</div>
+                <div><b>ผู้สั่ง:</b> ${escapeHtml(ord.customerName)} (${escapeHtml(ord.phone)})</div>
+                <div><b>เมนู:</b> ${escapeHtml(ord.menuName)}</div>
+                <div><b>ขนาด / ความเผ็ด:</b> ${escapeHtml(ord.portionSize)} | ${escapeHtml(ord.spiciness)}</div>
+                <div><b>ท็อปปิ้ง:</b> ${escapeHtml(ord.toppings)}</div>
+                <div><b>จำนวน:</b> ${escapeHtml(String(ord.quantity))} จาน</div>
+                <div><b>วิธีรับอาหาร:</b> ${escapeHtml(ord.pickupMethod)}</div>
+                <div><b>หมายเหตุ:</b> ${escapeHtml(ord.note)}</div>
+                <div><b>สถานะ:</b> <span class="font-bold text-amber-700 dark:text-amber-300">${escapeHtml(ord.status)}</span></div>
+                <div class="pt-1.5 border-t border-stone-300 dark:border-stone-600 flex justify-between text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">
+                  <span>ราคารวมสุทธิ:</span>
+                  <span>${Number(ord.totalPrice || 0).toLocaleString('th-TH')} บาท</span>
+                </div>
+              </div>
+            `,
+            confirmButtonText: 'รับทราบและเก็บเลขคิว',
+            confirmButtonColor: '#15803d'
+          });
+
+          resetOrderFormAfterSuccess();
+          await loadOrdersFromServer(false);
+        } else {
+          setConnectionStatusBadge('offline', 'Google Sheet: ออฟไลน์');
+          Swal.fire({
+            icon: 'error',
+            title: 'บันทึกคำสั่งซื้อไม่สำเร็จ',
+            text: (res && res.message) || 'เกิดข้อผิดพลาดในการบันทึกข้อมูลลง Google Sheet',
+            confirmButtonColor: '#ea580c'
+          });
+        }
+      } catch (err) {
+        setConnectionStatusBadge('offline', 'Google Sheet: ออฟไลน์');
+        Swal.fire({
+          icon: 'error',
+          title: 'การส่งคำสั่งซื้อขัดข้อง',
+          text: err && err.message ? err.message : 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้',
+          confirmButtonColor: '#ea580c'
+        });
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>ยืนยันคำสั่งซื้อ</span>';
+      }
+    }
+
+    function resetOrderFormAfterSuccess() {
+      const regRadio = document.querySelector('input[name="portionSize"][value="ธรรมดา"]');
+      if (regRadio) regRadio.checked = true;
+
+      const midSpice = document.querySelector('input[name="spiciness"][value="เผ็ดกลาง (50%)"]');
+      if (midSpice) midSpice.checked = true;
+
+      document.querySelectorAll('input[name="toppingItem"]').forEach(cb => {
+        cb.checked = false;
+      });
+
+      document.getElementById('orderQuantityInput').value = '1';
+      document.getElementById('orderQuantityDisplay').textContent = '1';
+      document.getElementById('kitchenNoteInput').value = '';
+      document.getElementById('customerNameInput').value = '';
+      document.getElementById('customerPhoneInput').value = '';
+
+      const pickupDefault = document.querySelector('input[name="pickupType"][value="รับเองที่หน้าร้าน"]');
+      if (pickupDefault) pickupDefault.checked = true;
+      togglePickupDetailField();
+      recalculateOrderTotal();
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case 'รอคิว':
+          return 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700/60';
+        case 'กำลังปรุง':
+          return 'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-700/60';
+        case 'เสร็จสิ้น':
+          return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-700/60';
+        case 'ยกเลิก':
+          return 'bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-300 dark:border-red-700/60';
+        default:
+          return 'bg-stone-100 text-stone-800 border-stone-300';
+      }
+    }
+
+    async function lookupCustomerQueue() {
+      const rawQuery = (document.getElementById('queueLookupInput').value || '').trim();
+      const box = document.getElementById('queueResultBox');
+
+      if (!appState.orders || appState.orders.length === 0) {
+        await loadOrdersFromServer(false);
+      }
+
+      if (!rawQuery) {
+        showRecentQueuesModal();
+        return;
+      }
+
+      const digitsOnly = rawQuery.replace(/\D/g, '');
+      const lowerQuery = rawQuery.toLowerCase();
+
+      const matches = appState.orders.filter(o => {
+        const matchOrderId = String(o.orderId || '').toLowerCase().includes(lowerQuery);
+        const matchPhone = digitsOnly.length >= 3 && String(o.phone || '').includes(digitsOnly);
+        const matchName = String(o.customerName || '').toLowerCase().includes(lowerQuery);
+        return matchOrderId || matchPhone || matchName;
+      });
+
+      box.classList.remove('hidden');
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="text-sm text-stone-600 dark:text-stone-400 py-2">
+          ไม่พบรายการออเดอร์ที่ตรงกับ "${escapeHtml(rawQuery)}"
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-200">
+            พบออเดอร์ ${matches.length} รายการ สำหรับ "${escapeHtml(rawQuery)}"
+          </span>
+          <button type="button" onclick="document.getElementById('queueResultBox').classList.add('hidden')" class="text-xs text-stone-500 hover:underline cursor-pointer">
+            ซ่อนผลลัพธ์
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${matches.slice(0, 6).map(o => `
+            <div class="p-3.5 rounded-2xl bg-white/90 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-700 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-orange-700 dark:text-amber-400 text-sm">${escapeHtml(o.orderId)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${getStatusBadgeClass(o.status)}">
+                  ${escapeHtml(o.status)}
+                </span>
+              </div>
+              <div class="text-xs font-semibold text-stone-800 dark:text-stone-200">${escapeHtml(o.menuName)}</div>
+              <div class="text-xs text-stone-600 dark:text-stone-400">
+                ผู้สั่ง: ${escapeHtml(o.customerName)} | จำนวน: ${escapeHtml(String(o.quantity))} จาน | ${Number(o.totalPrice || 0).toLocaleString('th-TH')} บาท
+              </div>
+              <div class="text-[11px] text-stone-500 dark:text-stone-400">
+                สั่งเมื่อ: ${escapeHtml(o.timestamp)} | อัปเดต: ${escapeHtml(o.updatedAt || o.timestamp)}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function showRecentQueuesModal() {
+      if (!appState.orders || appState.orders.length === 0) {
+        await loadOrdersFromServer(false);
+      }
+      const recent = (appState.orders || []).slice(0, 8);
+      if (recent.length === 0) {
+        Swal.fire({
+          icon: 'info',
+          title: 'ยังไม่มีรายการออเดอร์ในระบบ',
+          text: 'เมื่อมีลูกค้าสั่งอาหาร ระบบจะแสดงคิวล่าสุดที่นี่ครับ',
+          confirmButtonColor: '#ea580c'
+        });
+        return;
+      }
+
+      const rowsHtml = recent.map(o => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-left text-xs">
+          <div>
+            <div class="font-bold text-stone-900 dark:text-stone-100">${escapeHtml(o.orderId)} • ${escapeHtml(o.customerName)}</div>
+            <div class="text-stone-600 dark:text-stone-400">${escapeHtml(o.menuName)} (x${escapeHtml(String(o.quantity))})</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full font-bold border shrink-0 ${getStatusBadgeClass(o.status)}">
+            ${escapeHtml(o.status)}
+          </span>
+        </div>
+      `).join('');
+
+      Swal.fire({
+        title: 'คิวออเดอร์ล่าสุดของร้าน',
+        html: `<div class="space-y-2 max-h-80 overflow-y-auto pr-1">${rowsHtml}</div>`,
+        confirmButtonText: 'ปิดหน้าต่าง',
+        confirmButtonColor: '#ea580c'
+      });
+    }
+
+    function handleAdminAuthClick() {
+      if (appState.isAdmin) {
+        appState.isAdmin = false;
+        updateAdminAuthUI();
+        document.getElementById('adminDashboardSection').classList.add('hidden');
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: 'ออกจากระบบผู้ดูแลแล้ว',
+          showConfirmButton: false,
+          timer: 1500
+        });
+        return;
+      }
+
+      Swal.fire({
+        title: 'เข้าสู่ระบบผู้ดูแล (Admin)',
+        html: `
+          <div class="text-left space-y-3 mt-2">
+            <div>
+              <label class="block text-xs font-semibold mb-1">ชื่อผู้ใช้ (Username)</label>
+              <input id="swalAdminUser" type="text" class="swal2-input !m-0 !w-full !text-sm" placeholder="admin" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">รหัสผ่าน (Password)</label>
+              <div class="relative flex items-center">
+                <input id="swalAdminPass" type="password" class="swal2-input !m-0 !w-full !pr-10 !text-sm" placeholder="••••" />
+                <button type="button" onclick="toggleSwalPasswordVisibility()" class="absolute right-3 text-stone-500 hover:text-stone-800 cursor-pointer">
+                  <i id="swalPassEyeIcon" class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'เข้าสู่ระบบ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#ea580c',
+        preConfirm: () => {
+          const u = (document.getElementById('swalAdminUser').value || '').trim();
+          const p = (document.getElementById('swalAdminPass').value || '').trim();
+          if (u !== ADMIN_USERNAME || p !== ADMIN_PASSWORD) {
+            Swal.showValidationMessage('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+            return false;
+          }
+          return true;
+        }
+      }).then(async result => {
+        if (result.isConfirmed) {
+          appState.isAdmin = true;
+          updateAdminAuthUI();
+          const dash = document.getElementById('adminDashboardSection');
+          dash.classList.remove('hidden');
+          await loadOrdersFromServer(false);
+          updateAdminDashboard();
+          dash.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'เข้าสู่ระบบแอดมินสำเร็จ',
+            showConfirmButton: false,
+            timer: 1600
+          });
+        }
+      });
+    }
+
+    function toggleSwalPasswordVisibility() {
+      const input = document.getElementById('swalAdminPass');
+      const icon = document.getElementById('swalPassEyeIcon');
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    function updateAdminAuthUI() {
+      const btn = document.getElementById('adminAuthBtn');
+      const icon = document.getElementById('adminAuthIcon');
+      const label = document.getElementById('adminAuthLabel');
+      if (appState.isAdmin) {
+        btn.className = 'rounded-2xl px-4 py-2.5 text-sm font-semibold bg-stone-800 hover:bg-stone-900 dark:bg-stone-700 dark:hover:bg-stone-600 text-amber-300 shadow-sm flex items-center gap-2 cursor-pointer btn-lift';
+        icon.className = 'fa-solid fa-right-from-bracket';
+        label.textContent = 'ออกจากระบบ';
+      } else {
+        btn.className = 'rounded-2xl px-4 py-2.5 text-sm font-semibold bg-orange-600 hover:bg-orange-700 dark:bg-amber-500 dark:hover:bg-amber-400 text-stone-50 dark:text-stone-950 shadow-sm flex items-center gap-2 cursor-pointer btn-lift';
+        icon.className = 'fa-solid fa-user-shield';
+        label.textContent = 'เข้าสู่ระบบ Admin';
+      }
+    }
+
+    function updateAdminDashboard() {
+      const orders = appState.orders || [];
+      let queued = 0;
+      let cooking = 0;
+      let completed = 0;
+      let totalPlates = 0;
+      let totalRevenue = 0;
+
+      orders.forEach(o => {
+        const qty = Number(o.quantity || 0);
+        const price = Number(o.totalPrice || 0);
+        if (o.status === 'รอคิว') queued++;
+        else if (o.status === 'กำลังปรุง') cooking++;
+        else if (o.status === 'เสร็จสิ้น') completed++;
+
+        if (o.status !== 'ยกเลิก') {
+          totalPlates += qty;
+          totalRevenue += price;
+        }
+      });
+
+      document.getElementById('kpiTotalOrders').textContent = orders.length.toLocaleString('th-TH');
+      document.getElementById('kpiQueuedOrders').textContent = queued.toLocaleString('th-TH');
+      document.getElementById('kpiCookingOrders').textContent = cooking.toLocaleString('th-TH');
+      document.getElementById('kpiCompletedOrders').textContent = completed.toLocaleString('th-TH');
+      document.getElementById('kpiTotalPlates').textContent = totalPlates.toLocaleString('th-TH');
+      document.getElementById('kpiTotalRevenue').textContent = `${totalRevenue.toLocaleString('th-TH')} บาท`;
+
+      renderAdminOrdersTable();
+      updateAdminCharts();
+    }
+
+    function getFilteredAdminOrders() {
+      const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
+      const menuFilter = document.getElementById('adminFilterMenu').value;
+      const portionFilter = document.getElementById('adminFilterPortion').value;
+      const statusFilter = document.getElementById('adminFilterStatus').value;
+
+      return (appState.orders || []).filter(o => {
+        const matchSearch =
+          !q ||
+          String(o.orderId || '').toLowerCase().includes(q) ||
+          String(o.customerName || '').toLowerCase().includes(q) ||
+          String(o.phone || '').toLowerCase().includes(q);
+
+        const matchMenu = menuFilter === 'ALL' || o.menuName === menuFilter;
+        const matchPortion = portionFilter === 'ALL' || o.portionSize === portionFilter;
+        const matchStatus = statusFilter === 'ALL' || o.status === statusFilter;
+
+        return matchSearch && matchMenu && matchPortion && matchStatus;
+      });
+    }
+
+    function renderAdminOrdersTable() {
+      const tbody = document.getElementById('adminOrdersTableBody');
+      const rows = getFilteredAdminOrders();
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr>
+          <td colspan="11" class="py-8 px-4 text-center text-stone-500 dark:text-stone-400">
+            ไม่พบรายการสั่งอาหารตามเงื่อนไขที่เลือก
+          </td>
+        </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(o => {
+        const rowBgClass =
+          o.status === 'รอคิว' ? 'bg-amber-50/50 dark:bg-amber-950/15' :
+          o.status === 'กำลังปรุง' ? 'bg-sky-50/50 dark:bg-sky-950/15' :
+          o.status === 'เสร็จสิ้น' ? 'bg-emerald-50/50 dark:bg-emerald-950/15' :
+          o.status === 'ยกเลิก' ? 'bg-red-50/50 dark:bg-red-950/15' : '';
+
+        return `
+          <tr class="${rowBgClass} hover:bg-stone-100/70 dark:hover:bg-stone-800/50 transition align-top">
+            <td class="py-3 px-3.5 font-bold text-orange-700 dark:text-amber-400 whitespace-nowrap">
+              ${escapeHtml(o.orderId)}
+            </td>
+            <td class="py-3 px-3.5 text-xs whitespace-nowrap">
+              <div>${escapeHtml(o.timestamp)}</div>
+              <div class="text-[11px] text-stone-500 dark:text-stone-400">อัปเดต: ${escapeHtml(o.updatedAt || '-')}</div>
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <div class="font-semibold text-stone-900 dark:text-stone-100">${escapeHtml(o.customerName)}</div>
+              <div class="text-xs text-stone-500 dark:text-stone-400">${escapeHtml(o.phone)}</div>
+            </td>
+            <td class="py-3 px-3.5 min-w-[180px] font-medium text-stone-900 dark:text-stone-100">
+              ${escapeHtml(o.menuName)}
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">${escapeHtml(o.portionSize)}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap">${escapeHtml(o.spiciness)}</td>
+            <td class="py-3 px-3.5 min-w-[160px] text-xs">
+              <div><b>ท็อปปิ้ง:</b> ${escapeHtml(o.toppings || '-')}</div>
+              <div class="text-stone-500 dark:text-stone-400"><b>หมายเหตุ:</b> ${escapeHtml(o.note || '-')}</div>
+            </td>
+            <td class="py-3 px-3.5 min-w-[140px] text-xs">${escapeHtml(o.pickupMethod)}</td>
+            <td class="py-3 px-3.5 text-right font-bold tabular-nums">${Number(o.quantity || 0)}</td>
+            <td class="py-3 px-3.5 text-right font-bold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
+              ${Number(o.totalPrice || 0).toLocaleString('th-TH')}
+            </td>
+            <td class="py-3 px-3.5 text-center min-w-[210px]">
+              <div class="mb-1.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${getStatusBadgeClass(o.status)}">
+                  ${escapeHtml(o.status)}
+                </span>
+              </div>
+              <div class="flex flex-wrap justify-center gap-1">
+                <button type="button" onclick="quickUpdateOrderStatus('${escapeJs(o.orderId)}', 'รอคิว')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-200 hover:bg-amber-300 text-amber-950 cursor-pointer">รอคิว</button>
+                <button type="button" onclick="quickUpdateOrderStatus('${escapeJs(o.orderId)}', 'กำลังปรุง')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-sky-200 hover:bg-sky-300 text-sky-950 cursor-pointer">กำลังปรุง</button>
+                <button type="button" onclick="quickUpdateOrderStatus('${escapeJs(o.orderId)}', 'เสร็จสิ้น')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-200 hover:bg-emerald-300 text-emerald-950 cursor-pointer">เสร็จสิ้น</button>
+                <button type="button" onclick="quickUpdateOrderStatus('${escapeJs(o.orderId)}', 'ยกเลิก')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-red-200 hover:bg-red-300 text-red-950 cursor-pointer">ยกเลิก</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function quickUpdateOrderStatus(orderId, newStatus) {
+      setConnectionStatusBadge('loading', 'Google Sheet: กำลังอัปเดต');
+      try {
+        const res = await callServer('updateOrderStatus', {
+          orderId: orderId,
+          status: newStatus
+        });
+        if (res && res.ok) {
+          setConnectionStatusBadge('online', 'Google Sheet: ออนไลน์');
+          await loadOrdersFromServer(false);
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: `อัปเดต ${orderId} เป็น "${newStatus}" แล้ว`,
+            showConfirmButton: false,
+            timer: 1500
+          });
+        } else {
+          setConnectionStatusBadge('offline', 'Google Sheet: ออฟไลน์');
+          Swal.fire({
+            icon: 'error',
+            title: 'อัปเดตสถานะไม่สำเร็จ',
+            text: (res && res.message) || 'เกิดข้อผิดพลาด',
+            confirmButtonColor: '#ea580c'
+          });
+        }
+      } catch (err) {
+        setConnectionStatusBadge('offline', 'Google Sheet: ออฟไลน์');
+        Swal.fire({
+          icon: 'error',
+          title: 'การอัปเดตสถานะขัดข้อง',
+          text: err && err.message ? err.message : 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้',
+          confirmButtonColor: '#ea580c'
+        });
+      }
+    }
+
+    function updateAdminCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#e7e5e4' : '#292524';
+      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+      const orders = appState.orders || [];
+
+      const menuLabels = MENU_ITEMS.map(m => m.thName);
+      const menuQtyData = MENU_ITEMS.map(m => {
+        return orders
+          .filter(o => o.menuName === m.name && o.status !== 'ยกเลิก')
+          .reduce((sum, o) => sum + (Number(o.quantity) || 0), 0);
+      });
+
+      const statusLabels = ['รอคิว', 'กำลังปรุง', 'เสร็จสิ้น', 'ยกเลิก'];
+      const statusCounts = statusLabels.map(st => orders.filter(o => o.status === st).length);
+
+      const portionLabels = ['ธรรมดา', 'พิเศษ', 'จัมโบ้'];
+      const portionRevenue = portionLabels.map(p => {
+        return orders
+          .filter(o => o.portionSize === p && o.status !== 'ยกเลิก')
+          .reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
+      });
+
+      if (appState.charts.menuChart) appState.charts.menuChart.destroy();
+      if (appState.charts.statusChart) appState.charts.statusChart.destroy();
+      if (appState.charts.portionChart) appState.charts.portionChart.destroy();
+
+      appState.charts.menuChart = new Chart(document.getElementById('menuOrdersChartCanvas'), {
+        type: 'bar',
+        data: {
+          labels: menuLabels,
+          datasets: [{
+            label: 'จำนวนจานที่สั่ง',
+            data: menuQtyData,
+            backgroundColor: ['#ea580c', '#d97706', '#15803d', '#b45309', '#9a3412'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: textColor } } },
+          scales: {
+            x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      appState.charts.statusChart = new Chart(document.getElementById('statusDoughnutChartCanvas'), {
+        type: 'doughnut',
+        data: {
+          labels: statusLabels,
+          datasets: [{
+            data: statusCounts,
+            backgroundColor: ['#f59e0b', '#0ea5e9', '#16a34a', '#ef4444'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 } } } }
+        }
+      });
+
+      appState.charts.portionChart = new Chart(document.getElementById('portionSalesChartCanvas'), {
+        type: 'bar',
+        data: {
+          labels: portionLabels,
+          datasets: [{
+            label: 'ยอดขาย (บาท)',
+            data: portionRevenue,
+            backgroundColor: ['#15803d', '#ea580c', '#f59e0b'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: textColor } } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    function exportOrdersToCSV() {
+      const rows = getFilteredAdminOrders();
+      if (!rows || rows.length === 0) {
+        Swal.fire({
+          icon: 'info',
+          title: 'ไม่มีข้อมูลสำหรับส่งออก',
+          text: 'กรุณาตรวจสอบตัวกรองหรือข้อมูลออเดอร์ก่อนส่งออก CSV',
+          confirmButtonColor: '#ea580c'
+        });
+        return;
+      }
+
+      const headers = [
+        'OrderID', 'Timestamp', 'CustomerName', 'Phone', 'MenuName',
+        'PortionSize', 'Spiciness', 'Toppings', 'Quantity', 'TotalPrice',
+        'PickupMethod', 'Note', 'Status', 'UpdatedAt'
+      ];
+
+      const csvLines = [headers.join(',')];
+      rows.forEach(o => {
+        const line = [
+          o.orderId,
+          o.timestamp,
+          o.customerName,
+          "'" + String(o.phone || ''),
+          o.menuName,
+          o.portionSize,
+          o.spiciness,
+          o.toppings,
+          o.quantity,
+          o.totalPrice,
+          o.pickupMethod,
+          o.note,
+          o.status,
+          o.updatedAt
+        ].map(val => `"${String(val ?? '').replace(/"/g, '""')}"`);
+        csvLines.push(line.join(','));
+      });
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FoodOrders_2026_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function toggleFabMenu() {
+      const menu = document.getElementById('fabMenuItems');
+      const icon = document.getElementById('fabMainIcon');
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        menu.classList.add('flex');
+        icon.className = 'fa-solid fa-xmark';
+      } else {
+        closeFabMenu();
+      }
+    }
+
+    function closeFabMenu() {
+      const menu = document.getElementById('fabMenuItems');
+      const icon = document.getElementById('fabMainIcon');
+      menu.classList.add('hidden');
+      menu.classList.remove('flex');
+      icon.className = 'fa-solid fa-bolt';
+    }
+
+    function scrollToTopPage() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, '\\n');
+    }
+
+    document.addEventListener('DOMContentLoaded', async function () {
+      initTheme();
+      startThaiClock();
+      populateMenuSelectDropdown();
+      renderMenuGrid();
+      recalculateOrderTotal();
+      await loadOrdersFromServer(false);
+    });
+  </script>
+</body>
+</html>
